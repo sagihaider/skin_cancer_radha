@@ -1,0 +1,52 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Environments
+.venv/
+venv/
+env/
+.env
+.env.*
+!.env.example
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/*.log
+
+# Data and experiment artefacts - do not commit patient/image data
+/data/raw/*
+/data/processed/*
+!/data/raw/.gitkeep
+!/data/processed/.gitkeep
+
+# Outputs and model artefacts
+/outputs/*
+/experiments/*
+/checkpoints/*
+!/outputs/.gitkeep
+!/experiments/.gitkeep
+!/checkpoints/.gitkeep
+*.keras
+*.h5
+*.hdf5
+*.pt
+*.pth
+*.ckpt
+*.onnx
+*.tflite
+
+# Notebooks
+.ipynb_checkpoints/
+
+# Logs
+*.log
+wandb/
+mlruns/

@@ -1,0 +1,18 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Run Stage 1 experiment",
+      "type": "python",
+      "request": "launch",
+      "program": "${workspaceFolder}/src/train_stage1.py",
+      "console": "integratedTerminal",
+      "args": [
+        "--data-dir", "/mnt/datasets/isic-dicm-17k",
+        "--output-dir", "${workspaceFolder}/outputs/stage1",
+        "--batch-size", "32",
+        "--total-epochs", "100"
+      ]
+    }
+  ]
+}

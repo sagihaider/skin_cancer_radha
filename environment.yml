@@ -1,0 +1,13 @@
+name: skin-cancer-radha
+channels:
+  - conda-forge
+dependencies:
+  - python=3.11
+  - pip
+  - numpy=1.26.4
+  - pandas=2.2.2
+  - scikit-learn=1.5.1
+  - matplotlib=3.9.2
+  - pip:
+      - tensorflow==2.16.1
+      - opencv-python==4.10.0.84
