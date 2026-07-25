@@ -50,3 +50,14 @@ Thumbs.db
 *.log
 wandb/
 mlruns/
+# Additional local environments
+/.venv_metaformer/
+
+# Local datasets
+/data/isic-dicm-17k/
+
+# Third-party repositories
+/external/
+
+# Temporary backup scripts
+/src/*backup*.py
