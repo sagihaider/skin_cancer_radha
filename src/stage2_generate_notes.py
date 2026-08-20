@@ -38,20 +38,26 @@ from groq import Groq
 
 # ============================== CONFIG ==============================
 
-TRAIN_METADATA_PATH = r"I:\Dissertation\isic-dicm-17k\train-set-metadata.csv"
-VAL_METADATA_PATH = r"I:\Dissertation\isic-dicm-17k\valid-set-metadata.csv"
-SIIM_METADATA_PATH = r"I:\siim-isic-melanoma-classification\test.csv"
-ENV_PATH = r"I:\skin_cancer_radha\.env"
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
 
-# Set these once you know your official split sizes for certain.
+DEFAULT_DATA_DIR = PROJECT_ROOT / "data" / "isic-dicm-17k"
+DEFAULT_SIIM_DIR = PROJECT_ROOT / "data" / "siim-isic-melanoma-classification"
+DEFAULT_ENV_PATH = PROJECT_ROOT / ".env"
+DEFAULT_OUT_DIR = PROJECT_ROOT / "outputs" / "stage2_corrected"
+
+TRAIN_METADATA_PATH = DEFAULT_DATA_DIR / "train-set-metadata.csv"
+VAL_METADATA_PATH = DEFAULT_DATA_DIR / "valid-set-metadata.csv"
+SIIM_METADATA_PATH = DEFAULT_SIIM_DIR / "test.csv"
+ENV_PATH = DEFAULT_ENV_PATH
+
+# Official split sizes used by the dissertation experiments.
 EXPECTED_TRAIN_ROWS = 15098
 EXPECTED_VAL_ROWS = 1962
 EXPECTED_SIIM_ROWS = 10982
 
-OUT_DIR = r"I:\skin_cancer_radha\outputs\stage2_corrected"   # absolute path — independent of cwd
-os.makedirs(OUT_DIR, exist_ok=True)
-PILOT_CHECKPOINT_PATH = os.path.join(OUT_DIR, "stage2_pilot_checkpoint.jsonl")
-CHECKPOINT_PATH = os.path.join(OUT_DIR, "stage2_generation_checkpoint.jsonl")
+OUT_DIR = DEFAULT_OUT_DIR
+PILOT_CHECKPOINT_PATH = OUT_DIR / "stage2_pilot_checkpoint.jsonl"
+CHECKPOINT_PATH = OUT_DIR / "stage2_generation_checkpoint.jsonl"
 
 GROQ_MODEL = "llama-3.1-8b-instant"     # historical verified model — confirm still current for your account
 TEMPERATURE = 0.2                        # freeze after manual pilot review; do not retune later
@@ -535,7 +541,44 @@ if __name__ == "__main__":
                               "pilot: generate N notes to inspect before freezing settings. "
                               "full: generate everything and write final CSVs (hard-gated on zero failures).")
     parser.add_argument("--n", type=int, default=10, help="Number of profiles to generate in pilot mode.")
+    parser.add_argument(
+        "--data-dir",
+        type=Path,
+        default=DEFAULT_DATA_DIR,
+        help="ISIC-DICM-17K directory containing train-set-metadata.csv and valid-set-metadata.csv.",
+    )
+    parser.add_argument(
+        "--siim-dir",
+        type=Path,
+        default=DEFAULT_SIIM_DIR,
+        help="SIIM-ISIC 2020 directory containing test.csv.",
+    )
+    parser.add_argument(
+        "--env-path",
+        type=Path,
+        default=DEFAULT_ENV_PATH,
+        help="Path to .env containing GROQ_API_KEY. Not required for --mode dry-run.",
+    )
+    parser.add_argument(
+        "--out-dir",
+        type=Path,
+        default=DEFAULT_OUT_DIR,
+        help="Directory for corrected Stage 2 outputs and checkpoints.",
+    )
     args = parser.parse_args()
+
+    data_dir = args.data_dir.expanduser().resolve()
+    siim_dir = args.siim_dir.expanduser().resolve()
+
+    TRAIN_METADATA_PATH = data_dir / "train-set-metadata.csv"
+    VAL_METADATA_PATH = data_dir / "valid-set-metadata.csv"
+    SIIM_METADATA_PATH = siim_dir / "test.csv"
+    ENV_PATH = args.env_path.expanduser().resolve()
+
+    OUT_DIR = args.out_dir.expanduser().resolve()
+    OUT_DIR.mkdir(parents=True, exist_ok=True)
+    PILOT_CHECKPOINT_PATH = OUT_DIR / "stage2_pilot_checkpoint.jsonl"
+    CHECKPOINT_PATH = OUT_DIR / "stage2_generation_checkpoint.jsonl"
 
     if args.mode == "dry-run":
         run_dry_run()
