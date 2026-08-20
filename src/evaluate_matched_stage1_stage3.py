@@ -412,7 +412,7 @@ def save_confusion_matrix_figure(
     )
 
     # Light blue = correct classifications (diagonal).
-    # Light red = misclassifications (off-diagonal).
+    # White = misclassifications (off-diagonal).
     colour_layout = np.array(
         [
             [0, 1],
@@ -424,7 +424,7 @@ def save_confusion_matrix_figure(
     cmap = ListedColormap(
         [
             "#DCEEFF",  # light blue
-            "#FFDCDC",  # light red
+            "#FFFFFF",  # white
         ]
     )
 
@@ -489,7 +489,7 @@ def save_confusion_matrix_figure(
     fig.text(
         0.5,
         0.015,
-        "Light blue: correct classification   |   Light red: misclassification",
+        "Light blue: correct classification   |   White: misclassification",
         ha="center",
         fontsize=9,
     )
