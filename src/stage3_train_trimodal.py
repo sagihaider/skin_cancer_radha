@@ -121,26 +121,25 @@ EXPECTED_SITE_MAPPING = {
     "unknown": 6,
 }
 
-DATA_DIR = Path(r"I:\Dissertation\isic-dicm-17k")
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+
+DEFAULT_DATA_DIR = PROJECT_ROOT / "data" / "isic-dicm-17k"
+DEFAULT_STAGE2_NOTES_DIR = PROJECT_ROOT / "outputs" / "stage2_corrected"
+DEFAULT_SIIM_DIR = PROJECT_ROOT / "data" / "siim-isic-melanoma-classification"
+DEFAULT_OUT_ROOT = PROJECT_ROOT / "outputs" / "stage3_corrected"
+
+DATA_DIR = DEFAULT_DATA_DIR
 IMAGE_DIR = DATA_DIR / "images"
 
-STAGE2_TRAIN_NOTES = Path(
-    r"I:\skin_cancer_radha\outputs\stage2_corrected\stage2_corrected_train_notes.csv"
-)
-STAGE2_VAL_NOTES = Path(
-    r"I:\skin_cancer_radha\outputs\stage2_corrected\stage2_corrected_val_notes.csv"
-)
-STAGE2_SIIM_NOTES = Path(
-    r"I:\skin_cancer_radha\outputs\stage2_corrected\stage2_corrected_siim_notes.csv"
-)
+STAGE2_TRAIN_NOTES = DEFAULT_STAGE2_NOTES_DIR / "stage2_corrected_train_notes.csv"
+STAGE2_VAL_NOTES = DEFAULT_STAGE2_NOTES_DIR / "stage2_corrected_val_notes.csv"
+STAGE2_SIIM_NOTES = DEFAULT_STAGE2_NOTES_DIR / "stage2_corrected_siim_notes.csv"
 
-SIIM_TEST_CSV = Path(r"I:\siim-isic-melanoma-classification\test.csv")
-SIIM_SAMPLE_SUBMISSION = Path(
-    r"I:\siim-isic-melanoma-classification\sample_submission.csv"
-)
-SIIM_IMAGE_DIR = Path(r"I:\siim-isic-melanoma-classification\jpeg\test")
+SIIM_TEST_CSV = DEFAULT_SIIM_DIR / "test.csv"
+SIIM_SAMPLE_SUBMISSION = DEFAULT_SIIM_DIR / "sample_submission.csv"
+SIIM_IMAGE_DIR = DEFAULT_SIIM_DIR / "jpeg" / "test"
 
-OUT_ROOT = Path(r"I:\skin_cancer_radha\outputs\stage3_corrected")
+OUT_ROOT = DEFAULT_OUT_ROOT
 
 BACKBONE_FACTORIES = {
     "efficientnet_b0": EfficientNetB0,
@@ -1085,11 +1084,55 @@ def parse_args() -> argparse.Namespace:
         required=True,
         choices=["feature_extraction", "fine_tuning"],
     )
+    parser.add_argument(
+        "--data-dir",
+        type=Path,
+        default=DEFAULT_DATA_DIR,
+        help="ISIC-DICM-17K directory containing metadata CSVs and images/.",
+    )
+    parser.add_argument(
+        "--stage2-notes-dir",
+        type=Path,
+        default=DEFAULT_STAGE2_NOTES_DIR,
+        help="Directory containing the corrected Stage 2 train/validation/SIIM note CSVs.",
+    )
+    parser.add_argument(
+        "--siim-dir",
+        type=Path,
+        default=DEFAULT_SIIM_DIR,
+        help="SIIM-ISIC 2020 directory containing test.csv, sample_submission.csv and jpeg/test/.",
+    )
+    parser.add_argument(
+        "--out-root",
+        type=Path,
+        default=DEFAULT_OUT_ROOT,
+        help="Root directory for Stage 3 outputs.",
+    )
     return parser.parse_args()
 
 
 def main() -> None:
     args = parse_args()
+
+    global DATA_DIR, IMAGE_DIR
+    global STAGE2_TRAIN_NOTES, STAGE2_VAL_NOTES, STAGE2_SIIM_NOTES
+    global SIIM_TEST_CSV, SIIM_SAMPLE_SUBMISSION, SIIM_IMAGE_DIR
+    global OUT_ROOT
+
+    DATA_DIR = args.data_dir.expanduser().resolve()
+    IMAGE_DIR = DATA_DIR / "images"
+
+    stage2_notes_dir = args.stage2_notes_dir.expanduser().resolve()
+    STAGE2_TRAIN_NOTES = stage2_notes_dir / "stage2_corrected_train_notes.csv"
+    STAGE2_VAL_NOTES = stage2_notes_dir / "stage2_corrected_val_notes.csv"
+    STAGE2_SIIM_NOTES = stage2_notes_dir / "stage2_corrected_siim_notes.csv"
+
+    siim_dir = args.siim_dir.expanduser().resolve()
+    SIIM_TEST_CSV = siim_dir / "test.csv"
+    SIIM_SAMPLE_SUBMISSION = siim_dir / "sample_submission.csv"
+    SIIM_IMAGE_DIR = siim_dir / "jpeg" / "test"
+
+    OUT_ROOT = args.out_root.expanduser().resolve()
 
     random.seed(SEED)
     np.random.seed(SEED)
