@@ -6,6 +6,7 @@ generation checkpoint. The flag column is a triage aid only:
 all 215 notes must still be semantically reviewed.
 """
 
+import argparse
 import json
 import re
 from pathlib import Path
@@ -13,9 +14,11 @@ from pathlib import Path
 import pandas as pd
 
 
-OUT_DIR = Path(r"I:\skin_cancer_radha\outputs\stage2_corrected")
-CHECKPOINT_PATH = OUT_DIR / "stage2_generation_checkpoint.jsonl"
-AUDIT_OUT_PATH = OUT_DIR / "stage2_final_215_semantic_audit.csv"
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+DEFAULT_STAGE2_OUT_DIR = PROJECT_ROOT / "outputs" / "stage2_corrected"
+
+CHECKPOINT_PATH = DEFAULT_STAGE2_OUT_DIR / "stage2_generation_checkpoint.jsonl"
+AUDIT_OUT_PATH = DEFAULT_STAGE2_OUT_DIR / "stage2_final_215_semantic_audit.csv"
 
 
 EXPECTED_PATTERN = re.compile(
@@ -161,4 +164,25 @@ def main():
 
 
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser(
+        description="Build the final 215-profile Stage 2 semantic-audit CSV."
+    )
+    parser.add_argument(
+        "--checkpoint-path",
+        type=Path,
+        default=CHECKPOINT_PATH,
+        help="Path to stage2_generation_checkpoint.jsonl.",
+    )
+    parser.add_argument(
+        "--audit-out-path",
+        type=Path,
+        default=AUDIT_OUT_PATH,
+        help="Destination CSV for the semantic-audit table.",
+    )
+    args = parser.parse_args()
+
+    CHECKPOINT_PATH = args.checkpoint_path.expanduser().resolve()
+    AUDIT_OUT_PATH = args.audit_out_path.expanduser().resolve()
+    AUDIT_OUT_PATH.parent.mkdir(parents=True, exist_ok=True)
+
     main()
