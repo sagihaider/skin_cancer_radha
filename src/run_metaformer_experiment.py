@@ -314,8 +314,16 @@ def prepare_dataframe(
     print("Loading official train/validation split")
     print("=" * 70)
 
-    train_csv = data_dir / "authors_train_set_metadata.csv"
-    val_csv = data_dir / "authors_valid_set_metadata.csv"
+    train_csv = data_dir / "train-set-metadata.csv"
+    val_csv = data_dir / "valid-set-metadata.csv"
+
+    # Backward compatibility with the historical local aliases used
+    # during the verified MetaFormer experiments.
+    if not train_csv.exists():
+        train_csv = data_dir / "authors_train_set_metadata.csv"
+
+    if not val_csv.exists():
+        val_csv = data_dir / "authors_valid_set_metadata.csv"
 
     if not train_csv.exists():
         raise FileNotFoundError(

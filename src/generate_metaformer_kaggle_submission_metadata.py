@@ -28,7 +28,7 @@ def parse_args() -> argparse.Namespace:
         "--data-dir",
         type=Path,
         required=True,
-        help="ISIC-DICM-17K folder containing authors_train_set_metadata.csv.",
+        help="ISIC-DICM-17K folder containing train-set-metadata.csv (authors_train_set_metadata.csv is also accepted).",
     )
     parser.add_argument("--test-csv", type=Path, required=True)
     parser.add_argument("--test-image-dir", type=Path, required=True)
@@ -61,7 +61,13 @@ def resolve_site_column(df: pd.DataFrame) -> str:
 
 
 def get_training_parameters(data_dir: Path) -> dict:
-    train_csv = data_dir / "authors_train_set_metadata.csv"
+    train_csv = data_dir / "train-set-metadata.csv"
+
+    # Backward compatibility with the historical local alias used
+    # during the verified MetaFormer experiments.
+    if not train_csv.exists():
+        train_csv = data_dir / "authors_train_set_metadata.csv"
+
     if not train_csv.exists():
         raise FileNotFoundError(f"Training metadata CSV not found: {train_csv}")
 
