@@ -2,17 +2,124 @@
   "version": "0.2.0",
   "configurations": [
     {
-      "name": "Run Stage 1 experiment",
-      "type": "python",
+      "name": "Stage 1 Keras smoke test (1 epoch)",
+      "type": "debugpy",
       "request": "launch",
-      "program": "${workspaceFolder}/src/train_stage1.py",
+      "program": "${workspaceFolder}/src/run_backbone_experiment.py",
       "console": "integratedTerminal",
+      "cwd": "${workspaceFolder}",
       "args": [
-        "--data-dir", "/mnt/datasets/isic-dicm-17k",
-        "--output-dir", "${workspaceFolder}/outputs/stage1",
-        "--batch-size", "32",
-        "--total-epochs", "100"
+        "--data-dir",
+        "${input:isicDataDir}",
+        "--output-dir",
+        "${workspaceFolder}/outputs/smoke_test_stage1",
+        "--backbone",
+        "resnet50",
+        "--modality",
+        "image_metadata",
+        "--training-mode",
+        "feature_extraction",
+        "--batch-size",
+        "8",
+        "--total-epochs",
+        "1",
+        "--seed",
+        "42"
       ]
+    },
+    {
+      "name": "Stage 2 corrected notes - dry run (no API calls)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/src/stage2_generate_notes.py",
+      "console": "integratedTerminal",
+      "cwd": "${workspaceFolder}",
+      "args": [
+        "--mode",
+        "dry-run",
+        "--data-dir",
+        "${input:isicDataDir}",
+        "--siim-dir",
+        "${input:siimDataDir}",
+        "--out-dir",
+        "${workspaceFolder}/outputs/stage2_corrected"
+      ]
+    },
+    {
+      "name": "Stage 3 ResNet-50 - dry run (no training)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/src/stage3_train_trimodal.py",
+      "console": "integratedTerminal",
+      "cwd": "${workspaceFolder}",
+      "args": [
+        "--mode",
+        "dry-run",
+        "--backbone",
+        "resnet50",
+        "--training-mode",
+        "fine_tuning",
+        "--data-dir",
+        "${input:isicDataDir}",
+        "--stage2-notes-dir",
+        "${workspaceFolder}/outputs/stage2_corrected",
+        "--siim-dir",
+        "${input:siimDataDir}",
+        "--out-root",
+        "${workspaceFolder}/outputs/stage3_corrected"
+      ]
+    },
+    {
+      "name": "Stage 3 EfficientNet-B3 - dry run (no training)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/src/stage3_train_trimodal.py",
+      "console": "integratedTerminal",
+      "cwd": "${workspaceFolder}",
+      "args": [
+        "--mode",
+        "dry-run",
+        "--backbone",
+        "efficientnet_b3",
+        "--training-mode",
+        "fine_tuning",
+        "--data-dir",
+        "${input:isicDataDir}",
+        "--stage2-notes-dir",
+        "${workspaceFolder}/outputs/stage2_corrected",
+        "--siim-dir",
+        "${input:siimDataDir}",
+        "--out-root",
+        "${workspaceFolder}/outputs/stage3_corrected"
+      ]
+    },
+    {
+      "name": "Matched Stage 1 vs Stage 3 evaluation (inference only)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/src/evaluate_matched_stage1_stage3.py",
+      "console": "integratedTerminal",
+      "cwd": "${workspaceFolder}",
+      "args": [
+        "--data-dir",
+        "${input:isicDataDir}",
+        "--stage2-notes-dir",
+        "${workspaceFolder}/outputs/stage2_corrected",
+        "--output-dir",
+        "${workspaceFolder}/outputs/matched_stage1_stage3_evaluation"
+      ]
+    }
+  ],
+  "inputs": [
+    {
+      "id": "isicDataDir",
+      "type": "promptString",
+      "description": "Path to ISIC-DICM-17K (images + official train/validation CSVs)"
+    },
+    {
+      "id": "siimDataDir",
+      "type": "promptString",
+      "description": "Path to SIIM-ISIC 2020 (test.csv, sample_submission.csv, jpeg/test)"
     }
   ]
 }
