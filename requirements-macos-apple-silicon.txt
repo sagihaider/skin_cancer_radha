@@ -1,6 +1,15 @@
-# Recommended for Apple Silicon Macs.
+# Apple Silicon macOS environment for:
+# - Stage 1 EfficientNet-B0-B4 and ResNet-50
+# - Stage 2 corrected synthetic-note pipeline
+# - Stage 3 corrected trimodal pipeline
+#
 # Use Python 3.11 where possible.
-# If TensorFlow installation fails, install TensorFlow using the latest official Apple Silicon guidance.
+# TensorFlow installation/support can vary by macOS and Apple Silicon version.
+# If the pinned TensorFlow package does not install on the target Mac,
+# follow the current official TensorFlow Apple Silicon installation guidance.
+#
+# MetaFormer uses a separate environment:
+#     pip install -r requirements-metaformer.txt
 
 tensorflow==2.16.1
 numpy==1.26.4
@@ -8,3 +17,6 @@ pandas==2.2.2
 opencv-python==4.10.0.84
 scikit-learn==1.5.1
 matplotlib==3.9.2
+joblib==1.5.3
+groq==1.5.0
+python-dotenv==1.2.2

@@ -1,44 +1,147 @@
 # Contributing Guidelines
 
-This repository is for re-running and verifying the Skin Cancer CVPR Workshop 2025 experiments.
+This repository contains the implementation and reproducibility material for the MSc dissertation **“Trimodal Skin Cancer Classification using Dermoscopic Images, Clinical Metadata, and Synthetic Clinical Notes.”**
 
-## Working with branches
+The project contains Stage 1 baseline experiments, Stage 2 synthetic clinical-note generation and Stage 3 trimodal classification.
 
-Use separate branches for each task:
+Changes should preserve the documented experimental methodology unless an experimental modification is being made deliberately.
 
-- `reproduction/stage1-rerun`
+## Working with Branches
+
+Where practical, changes should be made on a separate branch before they are incorporated into the main project history.
+
+Example branch names include:
+
 - `bugfix/<short-description>`
-- `experiment/<short-description>`
+- `reproducibility/<short-description>`
+- `documentation/<short-description>`
 - `analysis/<short-description>`
 
-Please do not work directly on `main`.
-
-## Pull requests
-
-All changes should be submitted using a Pull Request. A Pull Request should include:
-
-1. What changed.
-2. Why the change was required.
-3. Whether it changes the original experimental logic.
-4. The command used to test the change.
-5. The output location for any new results.
-
-## Reproducibility rules
-
-- Do not change model logic while reproducing the published baseline unless agreed with the supervisor.
-- Keep original random seeds unless explicitly running a seed-sensitivity experiment.
-- Record every run in `docs/EXPERIMENT_LOG.md`.
-- Save train/validation/test split CSV files for each official run.
-- Do not commit datasets, patient data, images, or trained model weights.
-
-## Dataset policy
-
-The dataset should stay in OneDrive, an external drive, or a secured VM location. Only small documentation files explaining the expected structure should be committed.
-
-## Commit message examples
+The current repository state can be checked using:
 
 ```bash
-git commit -m "Add Stage 1 reproduction run instructions"
-git commit -m "Fix dataset path handling for local VM"
-git commit -m "Add ROC curve export for Stage 1"
+git status -sb
+git branch -vv
 ```
+
+## Reviewing Changes
+
+Before committing a change, review the modified files using:
+
+```bash
+git status
+git diff
+git diff --check
+```
+
+Python source files can also be syntax checked using:
+
+```bash
+python -m compileall -q src
+```
+
+Any change that affects experimental behaviour should be checked carefully before it is included in the final repository.
+
+## Reproducibility Rules
+
+The following should not be changed unintentionally:
+
+- predefined training and validation split;
+- label mapping;
+- random seed behaviour;
+- image and metadata preprocessing;
+- model architecture;
+- training strategy and schedule;
+- optimiser and loss function;
+- evaluation metrics;
+- Stage 2 leakage-prevention rules;
+- Stage 3 TF-IDF fitting procedure;
+- Stage 3 modality-fusion logic.
+
+The final local dataset split contains:
+
+- **15,098 training images**
+- **1,962 validation images**
+
+The earlier exploratory 60/20/20 split was not used for the final dissertation experiments.
+
+The SIIM-ISIC 2020 hidden test set is used separately for external Kaggle evaluation.
+
+## Stage 2 Requirements
+
+The corrected Stage 2 note-generation pipeline uses only:
+
+- age;
+- sex;
+- harmonised anatomical site.
+
+`record_id` is used only for record alignment.
+
+Diagnosis labels, target labels, pathology outcomes, identifiers as clinical content and image-derived lesion descriptions must not be introduced into the synthetic notes.
+
+## Stage 3 Requirements
+
+For the corrected Stage 3 pipeline:
+
+- TF-IDF is fitted on the training notes only;
+- validation notes are transformed without refitting;
+- SIIM notes are transformed without refitting;
+- the text branch is `Dense(64, ReLU) → BatchNormalization → Dropout(0.3)`.
+
+The final Stage 3 experiments use:
+
+- ResNet-50 Fine-Tuning;
+- EfficientNet-B3 Fine-Tuning.
+
+## Experiment Records
+
+Completed experimental settings and results are recorded in:
+
+`docs/EXPERIMENT_LOG.md`
+
+New experimental work should record enough information to identify:
+
+- the model and modality;
+- the training strategy;
+- the dataset split used;
+- the random seed;
+- relevant training settings;
+- evaluation metrics;
+- the output location.
+
+ROC curves and confusion matrices are recorded only where suitable ground-truth labels are available.
+
+## Dataset and Model Files
+
+Datasets and large experimental artefacts should remain outside Git version control.
+
+Do not commit:
+
+- ISIC-DICM-17K dataset files;
+- SIIM-ISIC 2020 dataset files;
+- patient data;
+- dermoscopic images;
+- trained model checkpoints;
+- `.keras`, `.pth` or other model-weight files;
+- generated bulk outputs;
+- prediction files containing large experimental outputs;
+- `.env` files;
+- API keys;
+- Kaggle credentials;
+- local virtual environments.
+
+The project `.gitignore` contains rules for these local artefacts.
+
+## Commit Messages
+
+Commit messages should briefly describe the completed change.
+
+Examples:
+
+```bash
+git commit -m "Improve Stage 2 path portability"
+git commit -m "Add matched Stage 1 and Stage 3 evaluation"
+git commit -m "Update dissertation reproducibility documentation"
+```
+
+Before pushing changes, check the repository status and ensure that only the intended files are included.

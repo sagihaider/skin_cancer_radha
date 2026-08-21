@@ -1,6 +1,11 @@
 name: skin-cancer-radha
 channels:
   - conda-forge
+
+# TensorFlow/Keras environment for Stage 1 EfficientNet/ResNet,
+# corrected Stage 2, and corrected Stage 3.
+# MetaFormer uses the separate requirements-metaformer.txt environment.
+
 dependencies:
   - python=3.11
   - pip
@@ -8,6 +13,9 @@ dependencies:
   - pandas=2.2.2
   - scikit-learn=1.5.1
   - matplotlib=3.9.2
+  - joblib=1.5.3
   - pip:
       - tensorflow==2.16.1
       - opencv-python==4.10.0.84
+      - groq==1.5.0
+      - python-dotenv==1.2.2
